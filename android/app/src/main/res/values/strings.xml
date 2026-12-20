@@ -4,4 +4,5 @@
     <string name="title_activity_main">Vestiaire</string>
     <string name="package_name">fr.hotel.vestiaire</string>
     <string name="custom_url_scheme">fr.hotel.vestiaire</string>
+    <string name="widget_description">Dotations en cours, collaborateurs sans code et stock en alerte</string>
 </resources>

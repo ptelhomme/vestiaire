@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, DEFAULT_SETTINGS, setLogMode } from './lib/db'
 import { detectPlatform, MODULES, rightFor } from './lib/access'
 import { seedIfEmpty } from './lib/seed'
+import { pushWidgetSummary } from './lib/widget'
 import { AppCtx, Locked } from './ui/kit'
 import { Icon } from './ui/icons'
 import Accueil from './modules/Accueil'
@@ -48,6 +49,9 @@ export default function App() {
   }, [settingsRows])
 
   useEffect(() => { seedIfEmpty().then(() => setReady(true)) }, [])
+  // Tient à jour le widget Android dès que collaborateurs, dotations ou stock changent
+  const widgetTick = useLiveQuery(async () => [await db.collaborateurs.count(), await db.dotations.toArray(), await db.stock.toArray()], [])
+  useEffect(() => { if (ready && widgetTick) pushWidgetSummary(settings) }, [ready, widgetTick, settings])
   useEffect(() => {
     const on = () => { setRoute(parseHash()); setMoreOpen(false); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', on)
