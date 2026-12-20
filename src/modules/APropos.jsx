@@ -1,6 +1,6 @@
 import { PageHead, useApp } from '../ui/kit'
 
-export const VERSION = '1.5.0'
+export const VERSION = '1.5.1'
 
 export default function APropos() {
   const { platform, settings } = useApp()

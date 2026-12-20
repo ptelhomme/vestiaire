@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { PageHead, Stat, Tag, fmtDateTime, useApp, Btn } from '../ui/kit'
 import { TYPE_MVT } from './Stock'
+import { VERSION } from './APropos'
 
 export default function Accueil() {
   const { settings, can, isAdmin, platform, go } = useApp()
@@ -87,7 +88,7 @@ export default function Accueil() {
         </section>
       </div>
       <p className="muted" style={{ marginTop: 24, fontSize: '.84rem' }}>
-        Mode {isAdmin ? 'Administrateur' : 'Utilisateur simple'} sur {platform === 'mobile' ? 'mobile' : 'Windows'}.
+        Version {VERSION} · Mode {isAdmin ? 'Administrateur' : 'Utilisateur simple'} sur {platform === 'mobile' ? 'mobile' : 'Windows'}.
         {!isAdmin && ' Certaines actions demandent le mode Administrateur (Paramètres).'}
       </p>
     </>
