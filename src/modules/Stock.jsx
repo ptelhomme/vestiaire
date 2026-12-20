@@ -13,7 +13,7 @@ export const TYPE_MVT = {
   ajustement: 'Ajustement d’inventaire',
 }
 
-const TABS = [['etat', 'État du stock'], ['alertes', 'Alertes'], ['entree', 'Entrée'], ['ajustement', 'Inventaire / rebut'], ['mouvements', 'Mouvements']]
+const TABS = [['etat', 'État du stock'], ['detenus', 'Détenus'], ['alertes', 'Alertes'], ['entree', 'Entrée'], ['ajustement', 'Inventaire / rebut'], ['mouvements', 'Mouvements']]
 
 export default function Stock({ param }) {
   const { isAdmin } = useApp()
@@ -26,6 +26,7 @@ export default function Stock({ param }) {
         {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       {tab === 'etat' && <Etat />}
+      {tab === 'detenus' && <Detenus />}
       {tab === 'alertes' && <Alertes />}
       {tab === 'entree' && isAdmin && <Mouvement kind="entree" />}
       {tab === 'ajustement' && isAdmin && <Mouvement kind="ajustement" />}
@@ -76,6 +77,77 @@ function Etat() {
         )
       })}
       <p className="muted" style={{ fontSize: '.84rem' }}>Le stock est affiché en tailles numériques. Les couleurs de taille ne concernent que l’affichage pour les collaborateurs de cuisine.</p>
+    </>
+  )
+}
+
+// Pièces actuellement chez les collaborateurs : remises en dotation − restituées
+function Detenus() {
+  const [vue, setVue] = useState('service')
+  const [articleId, setArticleId] = useState('')
+  const [serviceId, setServiceId] = useState('')
+  const [q, setQ] = useState('')
+  const d = useLiveQuery(async () => {
+    const [dots, rests, collabs, services, articles] = await Promise.all([
+      db.dotations.toArray(), db.restitutions.toArray(), db.collaborateurs.toArray(), db.services.orderBy('nom').toArray(), db.articles.orderBy('nom').toArray(),
+    ])
+    const held = new Map()
+    const add = (cid, aid, t, n) => { const k = `${cid}|${aid}|${t}`; held.set(k, (held.get(k) || 0) + n) }
+    for (const x of dots) for (const l of x.lignes) if (l.remise) add(x.collaborateurId, l.articleId, l.taille, l.remise)
+    for (const r of rests) for (const l of r.lignes) add(r.collaborateurId, l.articleId, l.taille, -l.quantite)
+    const rows = [...held].filter(([, n]) => n > 0).map(([k, n]) => {
+      const [cid, aid, taille] = k.split('|')
+      return { collab: collabs.find((c) => c.id === Number(cid)), articleId: Number(aid), taille, quantite: n }
+    })
+    return { rows, services, articles }
+  }, [])
+  if (!d) return null
+  const art = (id) => d.articles.find((a) => a.id === id)
+  const svcName = (id) => d.services.find((s) => s.id === id)?.nom ?? 'Sans service'
+  const list = d.rows.filter((r) => (!articleId || r.articleId === Number(articleId)) && (!serviceId || r.collab?.serviceId === Number(serviceId))
+    && (!q || norm(`${fullName(r.collab)} ${r.collab?.code ?? ''}`).includes(norm(q))))
+  const total = list.reduce((n, r) => n + r.quantite, 0)
+  // Regroupement : par service (article + taille) ou par collaborateur
+  const groups = new Map()
+  for (const r of list) {
+    const g = vue === 'service' ? svcName(r.collab?.serviceId) : `${r.collab?.nom?.toUpperCase() ?? '?'} ${r.collab?.prenom ?? ''}`
+    if (!groups.has(g)) groups.set(g, { meta: r.collab, lines: new Map(), total: 0 })
+    const G = groups.get(g)
+    const k = `${r.articleId}|${r.taille}`
+    G.lines.set(k, (G.lines.get(k) || 0) + r.quantite)
+    G.total += r.quantite
+  }
+  const sorted = [...groups].sort(([a], [b]) => a.localeCompare(b))
+  return (
+    <>
+      <div className="toolbar">
+        <select value={vue} onChange={(e) => setVue(e.target.value)} aria-label="Ventilation">
+          <option value="service">Par service</option>
+          <option value="collaborateur">Par collaborateur</option>
+        </select>
+        <Select value={serviceId} onChange={setServiceId} placeholder="Tous les services" options={d.services.map((s) => ({ value: s.id, label: s.nom }))} aria-label="Service" />
+        <Select value={articleId} onChange={setArticleId} placeholder="Tous les articles" options={d.articles.map((a) => ({ value: a.id, label: a.nom }))} aria-label="Article" />
+        {vue === 'collaborateur' && <Search value={q} onChange={setQ} placeholder="Collaborateur ou code" />}
+        <span className="spacer" /><Tag tone="brass">{total} pièce{total > 1 ? 's' : ''} détenue{total > 1 ? 's' : ''}</Tag>
+      </div>
+      {sorted.length === 0 ? <div className="table-wrap"><Empty title="Aucune pièce détenue">Les pièces remises en dotation et non restituées apparaissent ici.</Empty></div> : sorted.map(([name, G]) => (
+        <section key={name} className="panel" style={{ marginBottom: 12 }}>
+          <div className="panel-head">
+            <div>
+              <h2 style={{ fontSize: '1rem', fontFamily: 'var(--font)' }}>{name}</h2>
+              {vue === 'collaborateur' && <span className="muted" style={{ fontSize: '.84rem' }}>{G.meta?.code ? `Code ${G.meta.code} · ` : ''}{svcName(G.meta?.serviceId)}</span>}
+            </div>
+            <Tag>{G.total} pièce{G.total > 1 ? 's' : ''}</Tag>
+          </div>
+          <table><tbody>
+            {[...G.lines].map(([k, n]) => { const [aid, t] = k.split('|'); return [art(Number(aid)), t, n, k] })
+              .sort((a, b) => (a[0]?.nom ?? '').localeCompare(b[0]?.nom ?? '') || (Number(a[1]) || 0) - (Number(b[1]) || 0))
+              .map(([a, t, n, k]) => (
+                <tr key={k}><td>{a?.nom ?? '?'}</td><td><Size value={t} typeTaille={a?.typeTaille} cuisine={!!d.services.find((s) => s.id === G.meta?.serviceId)?.cuisine} /></td><td className="right num"><b>× {n}</b></td></tr>
+              ))}
+          </tbody></table>
+        </section>
+      ))}
     </>
   )
 }

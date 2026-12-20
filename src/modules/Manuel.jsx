@@ -58,6 +58,7 @@ export default function Manuel() {
         <h2 id="m-stock">Stock</h2>
         <ul>
           <li><b>État du stock</b> : quantités par article et par taille.</li>
+          <li><b>Détenus</b> : les pièces actuellement chez les collaborateurs (remises et non restituées), ventilées par service ou par collaborateur, avec filtres par article.</li>
           <li><b>Alertes</b> : articles sous leur seuil, et pièces manquantes pour les dotations en cours.</li>
           <li><b>Entrée</b> (Administrateur) : réception fournisseur.</li>
           <li><b>Inventaire / rebut</b> (Administrateur) : saisissez le stock compté pour corriger, ou sortez des pièces abîmées.</li>
