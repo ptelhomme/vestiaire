@@ -1,6 +1,6 @@
 import { PageHead, useApp } from '../ui/kit'
 
-export const VERSION = '1.2.0'
+export const VERSION = '1.3.0'
 
 export default function APropos() {
   const { platform, settings } = useApp()
@@ -10,7 +10,7 @@ export default function APropos() {
       <section className="panel" style={{ maxWidth: 640 }}>
         <div className="panel-body">
           <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 16 }}>
-            <img src="./favicon.svg" alt="" width="56" height="56" />
+            <img src="./logo.png" alt="Logo de l’Hôtel Palais de la Méditerranée" width="72" height="72" />
             <div><h2>Vestiaire</h2><p className="muted" style={{ margin: 0 }}>Gestion des uniformes de l’hôtel · version {VERSION}</p></div>
           </div>
           <dl className="kv">

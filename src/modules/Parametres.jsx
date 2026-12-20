@@ -39,7 +39,7 @@ export default function Parametres() {
   }
   const saveGeneral = async (e) => {
     e.preventDefault()
-    await setSetting('hotelName', hotel.trim() || 'Mon hôtel')
+    await setSetting('hotelName', hotel.trim() || 'Hôtel Palais de la Méditerranée')
     await setSetting('seuilDefaut', Math.max(0, Number(seuil) || 0))
     await log('Paramètres généraux modifiés')
     notify('Paramètres enregistrés')

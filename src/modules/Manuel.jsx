@@ -9,7 +9,7 @@ const S = [
 export default function Manuel() {
   return (
     <>
-      <PageHead title="Manuel d’utilisation" lead="Les tâches courantes du vestiaire, pas à pas." />
+      <div className="manual-cover"><img src="./logo.png" alt="Logo de l’Hôtel Palais de la Méditerranée" width="88" height="88" /><PageHead title="Manuel d’utilisation" lead="Vestiaire, l’application des uniformes de l’Hôtel Palais de la Méditerranée. Les tâches courantes, pas à pas." /></div>
       <nav className="toc no-print" aria-label="Sommaire">
         {S.map(([id, l]) => <a key={id} className="btn btn-sm" href={`#/manuel`} onClick={(e) => { e.preventDefault(); document.getElementById(`m-${id}`)?.scrollIntoView({ behavior: 'smooth' }) }}>{l}</a>)}
       </nav>

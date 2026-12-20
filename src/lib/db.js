@@ -43,7 +43,7 @@ export const TYPES_TAILLE = {
 }
 
 export const DEFAULT_SETTINGS = {
-  hotelName: 'Mon hôtel',
+  hotelName: 'Hôtel Palais de la Méditerranée',
   // SHA-256 de « 1234 », à changer à la première connexion Administrateur
   adminPinHash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
   pinIsDefault: true,

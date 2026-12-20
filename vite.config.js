@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png'],
+      includeAssets: ['favicon.png', 'logo.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'Vestiaire · Uniformes de l\u2019hôtel',
         short_name: 'Vestiaire',
@@ -17,7 +17,7 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#e9edf0',
+        background_color: "#1d2b36",
         theme_color: '#1d2b36',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
