@@ -71,7 +71,7 @@ export default function Manuel() {
         <p>Téléchargez le modèle Excel, remplissez-le, puis choisissez le fichier. Un aperçu signale chaque erreur ligne par ligne ; seules les lignes correctes sont importées. Formats acceptés : .xlsx et .csv (séparateur point-virgule ou virgule).</p>
 
         <h2 id="m-rapports">Requêtes & Rapports</h2>
-        <p>Huit rapports : état du stock, besoins de réassort, collaborateurs sans dotation complète, uniformes détenus, codes vestiaire, catalogue par poste, mouvements et restitutions sur une période. Chacun s’exporte en Excel ou CSV et s’imprime.</p>
+        <p>Neuf rapports : état du stock, besoins de réassort, collaborateurs sans dotation complète, collaborateurs avec dotation complète, uniformes détenus, codes vestiaire, catalogue par poste, mouvements et restitutions sur une période. Chacun s’exporte en Excel ou CSV et s’imprime.</p>
 
         <h2 id="m-sauvegarde">Sauvegarde et transfert entre appareils</h2>
         <p>Les données sont stockées sur l’appareil, sans serveur. Dans Administration, <b>Créer une sauvegarde</b> produit un fichier .json. Sur l’autre appareil, <b>Restaurer une sauvegarde</b> remplace ses données par celles du fichier. Faites une sauvegarde chaque semaine et conservez-la en lieu sûr.</p>

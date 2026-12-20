@@ -10,6 +10,7 @@ const REPORTS = {
   stock: { label: 'État du stock par taille', periode: false },
   reassort: { label: 'Besoins de réassort', periode: false },
   incompletes: { label: 'Collaborateurs sans dotation complète', periode: false },
+  completes: { label: 'Collaborateurs avec dotation complète', periode: false },
   detention: { label: 'Uniformes détenus par collaborateur', periode: false },
   codes: { label: 'Liste des codes vestiaire', periode: false },
   catalogue: { label: 'Catalogue par poste', periode: false },
@@ -63,6 +64,16 @@ export default function Rapports() {
         const d = dots.filter((x) => x.collaborateurId === c.id && x.statut === 'en-cours')[0]
         return { nom: `${c.nom?.toUpperCase()} ${c.prenom}`, service: svc(c.serviceId)?.nom, poste: pst(c.posteId)?.nom, etat: d ? `En cours (n° ${d.id})` : 'Aucune dotation', avancement: d ? `${Math.round(dotationProgress(d) * 100)} %` : '0 %' }
       }).sort((a, b) => a.nom.localeCompare(b.nom))
+    } else if (rep === 'completes') {
+      columns = [{ key: 'code', label: 'Code' }, { key: 'nom', label: 'Nom', width: 24 }, { key: 'service', label: 'Service', width: 16 }, { key: 'poste', label: 'Poste', width: 22 }, { key: 'validee', label: 'Dotation validée le', width: 18 }, { key: 'pieces', label: 'Pièces remises' }]
+      rows = collabs.filter((c) => c.actif !== false && inSvc(c)).map((c) => {
+        const done = dots.filter((x) => x.collaborateurId === c.id && x.statut === 'complete').sort((a, b) => (a.validatedAt || '').localeCompare(b.validatedAt || ''))
+        if (!done.length) return null
+        return {
+          code: c.code ?? '', nom: `${c.nom?.toUpperCase()} ${c.prenom}`, service: svc(c.serviceId)?.nom, poste: pst(c.posteId)?.nom,
+          validee: fmtDate(done[0].validatedAt), pieces: done.reduce((n, d) => n + d.lignes.reduce((m, l) => m + (l.remise || 0), 0), 0),
+        }
+      }).filter(Boolean).sort((a, b) => a.code.localeCompare(b.code))
     } else if (rep === 'detention') {
       columns = [{ key: 'code', label: 'Code' }, { key: 'nom', label: 'Collaborateur', width: 24 }, { key: 'service', label: 'Service', width: 16 }, { key: 'article', label: 'Article', width: 26 }, { key: 'taille', label: 'Taille' }, { key: 'quantite', label: 'Quantité' }]
       for (const c of collabs.filter((x) => inSvc(x)).sort((a, b) => a.nom.localeCompare(b.nom))) {
@@ -103,7 +114,7 @@ export default function Rapports() {
       else await exportCsv(`${fn}.csv`, data.columns, data.rows)
     } catch (e) { notify(e.message, 'bad') }
   }
-  const showService = ['incompletes', 'detention', 'codes', 'catalogue', 'restitutions'].includes(rep)
+  const showService = ['incompletes', 'completes', 'detention', 'codes', 'catalogue', 'restitutions'].includes(rep)
   return (
     <>
       <PageHead title="Requêtes & Rapports" lead="Choisissez un rapport, filtrez, puis exportez-le en Excel ou CSV, ou imprimez-le."
