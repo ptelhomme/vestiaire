@@ -1,0 +1,7 @@
+{
+  "appId": "fr.hotel.vestiaire",
+  "appName": "Vestiaire",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

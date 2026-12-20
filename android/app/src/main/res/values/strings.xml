@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vestiaire</string>
+    <string name="title_activity_main">Vestiaire</string>
+    <string name="package_name">fr.hotel.vestiaire</string>
+    <string name="custom_url_scheme">fr.hotel.vestiaire</string>
+</resources>
