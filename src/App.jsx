@@ -91,7 +91,7 @@ export default function App() {
       <div className={`shell shell-${platform}`}>
         <aside className="side" aria-label="Navigation principale">
           <a href="#/accueil" className="brand">
-            <img src="./logo.png" alt="" width="40" height="40" />
+            <img src="./logo.png" alt="" width="52" height="52" />
             <span>
               <b>Vestiaire</b>
               <small>{settings.hotelName}</small>
@@ -111,7 +111,7 @@ export default function App() {
         <main className="main" id="contenu">
           <div className="topbar">
             <a href="#/accueil" className="brand brand-sm">
-              <img src="./logo.png" alt="" width="28" height="28" /> <b>Vestiaire</b>
+              <img src="./logo.png" alt="" width="36" height="36" /> <b>Vestiaire</b>
             </a>
             <ModeBadge mode={mode} platform={platform} compact />
           </div>
