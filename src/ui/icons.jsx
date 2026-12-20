@@ -13,6 +13,7 @@ const P = {
   manuel: 'M4 4.5C6 3.5 8 3.5 10 5c2-1.5 4-1.5 6-.5v11c-2-1-4-1-6 .5-2-1.5-4-1.5-6-.5zM10 5v10.5',
   apropos: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM10 9v4.5M10 6.5v.01',
   plus: 'M4 6h12M4 10h12M4 14h12',
+  quitter: 'M8 4H5v12h3M12 6.5 15.5 10 12 13.5M15.5 10H8',
 }
 
 export function Icon({ name, size = 20 }) {

@@ -3,7 +3,7 @@ import { PageHead } from '../ui/kit'
 const S = [
   ['demarrer', 'Premiers pas'], ['modes', 'Modes d’accès'], ['referentiels', 'Référentiels'], ['collaborateurs', 'Collaborateurs'],
   ['dotations', 'Dotations et code'], ['stock', 'Stock'], ['restitutions', 'Restitutions'], ['imports', 'Imports'],
-  ['rapports', 'Rapports'], ['sauvegarde', 'Sauvegarde et transfert'], ['installer', 'Installation'],
+  ['rapports', 'Rapports'], ['sauvegarde', 'Sauvegarde et transfert'], ['quitter', 'Quitter'], ['installer', 'Installation'],
 ]
 
 export default function Manuel() {
@@ -75,6 +75,9 @@ export default function Manuel() {
 
         <h2 id="m-sauvegarde">Sauvegarde et transfert entre appareils</h2>
         <p>Les données sont stockées sur l’appareil, sans serveur. Dans Administration, <b>Créer une sauvegarde</b> produit un fichier .json. Sur l’autre appareil, <b>Restaurer une sauvegarde</b> remplace ses données par celles du fichier. Faites une sauvegarde chaque semaine et conservez-la en lieu sûr.</p>
+
+        <h2 id="m-quitter">Quitter l’application</h2>
+        <p>Le bouton <b>Quitter</b> (en bas du menu sur PC, dans « Plus » sur téléphone) ferme proprement Vestiaire : le mode Administrateur est refermé, la sortie est notée au journal, puis l’application se ferme. Les saisies sont enregistrées au fur et à mesure, rien n’est perdu.</p>
 
         <h2 id="m-installer">Installation</h2>
         <h3>Sur PC Windows</h3>

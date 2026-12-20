@@ -63,6 +63,14 @@ label.btn input[hidden] { display: none; }
 .main { min-width: 0; padding: 28px 36px 64px; max-width: 1280px; }
 .topbar, .bottombar { display: none; }
 
+.quit-btn {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; margin-top: 12px;
+  background: none; border: 1px solid rgba(255,255,255,.14); color: #d8d2c4; font: inherit; font-size: .93rem; cursor: pointer; text-align: left;
+}
+.quit-btn:hover { background: rgba(255,255,255,.06); color: #fff; }
+.sheet-quit { display: flex; align-items: center; gap: 10px; padding: 14px 12px; border-radius: 8px; font: inherit; font-weight: 600; background: none; border: 0; color: var(--bad); cursor: pointer; text-align: left; }
+.closed-screen { position: fixed; inset: 0; z-index: 60; background: var(--ink); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; }
+.closed-screen p { color: #c9d2d8; }
 .mode-badge {
   display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: .85rem;
   padding: 9px 10px; border-radius: 6px; color: #e9e4d8; border: 1px solid rgba(255,255,255,.14); margin-top: 12px;

@@ -4,7 +4,8 @@ import { db, DEFAULT_SETTINGS, setLogMode } from './lib/db'
 import { detectPlatform, MODULES, rightFor } from './lib/access'
 import { seedIfEmpty } from './lib/seed'
 import { pushWidgetSummary } from './lib/widget'
-import { AppCtx, Locked } from './ui/kit'
+import { AppCtx, Locked, Btn, Modal } from './ui/kit'
+import { log } from './lib/db'
 import { Icon } from './ui/icons'
 import Accueil from './modules/Accueil'
 import Referentiels from './modules/Referentiels'
@@ -40,6 +41,8 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const [moreOpen, setMoreOpen] = useState(false)
   const [ready, setReady] = useState(false)
+  const [quitAsk, setQuitAsk] = useState(false)
+  const [closed, setClosed] = useState(false)
 
   const settingsRows = useLiveQuery(() => db.settings.toArray(), [])
   const settings = useMemo(() => {
@@ -74,6 +77,21 @@ export default function App() {
     return () => clearTimeout(t)
   }, [toast])
 
+  // Quitter proprement : retour en Utilisateur simple, journal, puis fermeture de l'application
+  const quitter = async () => {
+    setQuitAsk(false)
+    await log('Sortie de l’application')
+    setMode('simple')
+    if (window.Capacitor?.isNativePlatform?.()) {
+      const { App: CapApp } = await import('@capacitor/app')
+      await CapApp.exitApp()
+      return
+    }
+    window.close()
+    // Un navigateur refuse parfois de fermer la fenêtre : on affiche alors l'écran de fin de session
+    setTimeout(() => setClosed(true), 300)
+  }
+
   const can = useCallback((moduleId, level = 'view') => {
     const r = rightFor(mode, platform, moduleId)
     if (level === 'view') return r !== 'none'
@@ -105,6 +123,9 @@ export default function App() {
               </a>
             ))}
           </nav>
+          <button type="button" className="quit-btn" onClick={() => setQuitAsk(true)}>
+            <Icon name="quitter" /> Quitter
+          </button>
           <ModeBadge mode={mode} platform={platform} />
         </aside>
 
@@ -135,7 +156,20 @@ export default function App() {
               {visible.filter((m) => !MOBILE_BAR.includes(m.id)).map((m) => (
                 <a key={m.id} href={`#/${m.id}`}><Icon name={m.id} /> {m.label}</a>
               ))}
+              <button type="button" className="sheet-quit" onClick={() => { setMoreOpen(false); setQuitAsk(true) }}><Icon name="quitter" /> Quitter</button>
             </div>
+          </div>
+        )}
+        <Modal open={quitAsk} title="Quitter Vestiaire" onClose={() => setQuitAsk(false)}
+          footer={<><Btn onClick={() => setQuitAsk(false)}>Annuler</Btn><Btn kind="primary" onClick={quitter}>Quitter</Btn></>}>
+          <p>Toutes les saisies sont déjà enregistrées sur cet appareil. {mode === 'admin' ? 'Le mode Administrateur sera fermé.' : ''}</p>
+        </Modal>
+        {closed && (
+          <div className="closed-screen" role="dialog" aria-label="Session fermée">
+            <img src="./logo.png" alt="" width="96" height="96" />
+            <h1>Session fermée</h1>
+            <p>Vous pouvez fermer cette fenêtre.</p>
+            <Btn kind="accent" onClick={() => { setClosed(false); window.location.hash = '#/accueil' }}>Rouvrir Vestiaire</Btn>
           </div>
         )}
         {toast && <div key={toast.id} className={`toast toast-${toast.tone}`} role="status">{toast.text}</div>}
