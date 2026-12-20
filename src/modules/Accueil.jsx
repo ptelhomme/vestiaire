@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
-import { PageHead, Stat, Tag, fmtDateTime, useApp, Btn } from '../ui/kit'
+import { Stat, Tag, fmtDateTime, useApp, Btn } from '../ui/kit'
 import { TYPE_MVT } from './Stock'
 import { VERSION } from './APropos'
 
@@ -22,12 +22,27 @@ export default function Accueil() {
   }, [settings.seuilDefaut])
 
   if (!data) return null
+  const jour = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const aujourdhui = jour.charAt(0).toUpperCase() + jour.slice(1)
   const artName = (id) => data.articles.find((a) => a.id === id)?.nom ?? '?'
   const collabName = (id) => { const c = data.collabs.find((x) => x.id === id); return c ? `${c.prenom} ${c.nom}` : '' }
 
   return (
     <>
-      <PageHead title={settings.hotelName} lead="Vestiaire des uniformes : dotations des collaborateurs et état du stock." />
+      <header className="welcome">
+        <img src="./logo.png" alt="" className="welcome-logo" width="84" height="84" />
+        <div className="welcome-text">
+          <h1>{settings.hotelName}</h1>
+          <p>Vestiaire des uniformes · <span>{aujourdhui}</span></p>
+        </div>
+        <div className="welcome-actions">
+          {can('dotations', 'edit') && <Btn kind="accent" onClick={() => go('#/dotations/nouvelle')}>Nouvelle dotation</Btn>}
+          {can('restitutions', 'edit') && <Btn kind="onink" onClick={() => go('#/restitutions/nouvelle')}>Enregistrer une restitution</Btn>}
+          {isAdmin && <Btn kind="onink" onClick={() => go('#/stock/entree')}>Entrée en stock</Btn>}
+          {isAdmin && <Btn kind="onink" onClick={() => go('#/collaborateurs/nouveau')}>Nouveau collaborateur</Btn>}
+          {can('rapports') && <Btn kind="onink" onClick={() => go('#/rapports')}>Voir les rapports</Btn>}
+        </div>
+      </header>
       {isAdmin && settings.pinIsDefault && (
         <div className="notice">Le code PIN Administrateur est encore celui d’origine (1234). <a href="#/parametres">Changez-le dans Paramètres</a>.</div>
       )}
@@ -42,14 +57,6 @@ export default function Accueil() {
         <Stat label="Dotations en cours" value={data.enCours.length} href={can('dotations') ? '#/dotations' : undefined} />
         <Stat label="Articles sous le seuil" value={data.alertes.length} tone={data.alertes.length ? 'bad' : ''} href={can('stock') ? '#/stock/alertes' : undefined} />
         <Stat label="Pièces en stock" value={data.pieces} />
-      </div>
-
-      <div className="quick">
-        {can('dotations', 'edit') && <Btn kind="primary" onClick={() => go('#/dotations/nouvelle')}>Nouvelle dotation</Btn>}
-        {can('restitutions', 'edit') && <Btn onClick={() => go('#/restitutions/nouvelle')}>Enregistrer une restitution</Btn>}
-        {isAdmin && <Btn onClick={() => go('#/stock/entree')}>Entrée en stock</Btn>}
-        {isAdmin && <Btn onClick={() => go('#/collaborateurs/nouveau')}>Nouveau collaborateur</Btn>}
-        {can('rapports') && <Btn onClick={() => go('#/rapports')}>Voir les rapports</Btn>}
       </div>
 
       <div className="split">
